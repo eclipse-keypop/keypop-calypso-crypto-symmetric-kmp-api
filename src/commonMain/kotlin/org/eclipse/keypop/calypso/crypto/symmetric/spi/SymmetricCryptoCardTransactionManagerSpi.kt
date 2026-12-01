@@ -57,6 +57,17 @@ public interface SymmetricCryptoCardTransactionManagerSpi {
   public fun updateTerminalSessionMac(cardApdu: ByteArray): ByteArray?
 
   /**
+   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Finalize Terminal Session
+   * MAC](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#op_SymmetricCryptoCardTransactionManagerSpi_finalizeTerminalSessionMac)
+   *
+   * @throws SymmetricCryptoException
+   * @throws SymmetricCryptoIOException
+   * @since 0.2.0
+   */
+  @Throws(SymmetricCryptoException::class, SymmetricCryptoIOException::class)
+  public fun finalizeTerminalSessionMac(): ByteArray
+
+  /**
    * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Generate Terminal Session
    * MAC](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#op_SymmetricCryptoCardTransactionManagerSpi_generateTerminalSessionMac)
    *
@@ -186,15 +197,4 @@ public interface SymmetricCryptoCardTransactionManagerSpi {
    */
   @Throws(SymmetricCryptoException::class, SymmetricCryptoIOException::class)
   public fun synchronize()
-
-  /**
-   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Finalize Terminal Session
-   * MAC](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#op_SymmetricCryptoCardTransactionManagerSpi_finalizeTerminalSessionMac)
-   *
-   * @throws SymmetricCryptoException
-   * @throws SymmetricCryptoIOException
-   * @since 0.2.0
-   */
-  @Throws(SymmetricCryptoException::class, SymmetricCryptoIOException::class)
-  public fun finalizeTerminalSessionMac(): ByteArray
 }
