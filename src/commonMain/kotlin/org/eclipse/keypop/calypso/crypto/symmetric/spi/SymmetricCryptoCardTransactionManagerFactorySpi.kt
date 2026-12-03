@@ -57,7 +57,7 @@ public interface SymmetricCryptoCardTransactionManagerFactorySpi {
    */
   public fun createCardTransactionManager(
       cardKeyDiversifier: ByteArray,
-      useExtendedMode: Boolean,
+      shouldUseExtendedMode: Boolean,
       exchangedApdus: MutableList<ByteArray>
   ): SymmetricCryptoCardTransactionManagerSpi
 }
