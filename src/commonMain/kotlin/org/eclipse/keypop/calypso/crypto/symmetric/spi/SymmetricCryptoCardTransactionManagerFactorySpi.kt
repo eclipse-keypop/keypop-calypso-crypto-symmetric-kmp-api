@@ -31,12 +31,12 @@ public interface SymmetricCryptoCardTransactionManagerFactorySpi {
   public fun isExtendedModeSupported(): Boolean
 
   /**
-   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Get Max Card APDU Length
-   * Supported](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#op_SymmetricCryptoCardTransactionManagerFactorySpi_getMaxCardApduLengthSupported)
+   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Get Max Supported Card APDU
+   * Length](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#op_SymmetricCryptoCardTransactionManagerFactorySpi_getMaxSupportedCardApduLength)
    *
    * @since 0.2.0
    */
-  public fun getMaxCardApduLengthSupported(): Int
+  public fun getMaxSupportedCardApduLength(): Int
 
   /**
    * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Pre Init Terminal Session
