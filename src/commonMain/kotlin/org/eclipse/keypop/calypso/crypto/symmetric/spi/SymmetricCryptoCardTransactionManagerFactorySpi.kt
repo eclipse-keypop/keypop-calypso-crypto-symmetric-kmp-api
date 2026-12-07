@@ -23,20 +23,20 @@ import org.eclipse.keypop.calypso.crypto.symmetric.SymmetricCryptoIOException
  */
 public interface SymmetricCryptoCardTransactionManagerFactorySpi {
   /**
-   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Is Extended Mode
-   * Supported](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#op_SymmetricCryptoCardTransactionManagerFactorySpi_isExtendedModeSupported)
+   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2,
+   * `isExtendedModeSupported`](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#prop_SymmetricCryptoCardTransactionManagerFactorySpi_isExtendedModeSupported)
    *
    * @since 0.2.0
    */
-  public fun isExtendedModeSupported(): Boolean
+  public val isExtendedModeSupported: Boolean
 
   /**
-   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Get Max Supported Card APDU
-   * Length](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#op_SymmetricCryptoCardTransactionManagerFactorySpi_getMaxSupportedCardApduLength)
+   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2,
+   * `maxSupportedCardApduLength`](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#prop_SymmetricCryptoCardTransactionManagerFactorySpi_maxSupportedCardApduLength)
    *
    * @since 0.2.0
    */
-  public fun getMaxSupportedCardApduLength(): Int
+  public val maxSupportedCardApduLength: Int
 
   /**
    * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Pre Init Terminal Session

@@ -227,7 +227,9 @@ val checkSpecConsistency: TaskProvider<Task> =
         // `[[type_<Name>]]` -- so the expectation is exact.
         var types = 0
         var operations = 0
+        var properties = 0
         val operation = Regex("""public fun (\w+)""")
+        val property = Regex("""public val (\w+)""")
         val declaration =
             Regex(
                 """(?m)^public\s+(?:(?:data|sealed|value|abstract|open|inline|fun|enum|annotation)\s+)*(?:class|interface|object)\s+(\w+)""")
@@ -264,7 +266,8 @@ val checkSpecConsistency: TaskProvider<Task> =
               // to the specification. The check is file-scoped, like the one above, which is
               // what catches an anchor copied from a sibling: three near-identical selection
               // managers, with homonymous operations, invite exactly that mistake.
-              val owner = declaration.find(text)?.groupValues?.get(1)
+              val ownerDeclaration = declaration.find(text)
+              val owner = ownerDeclaration?.groupValues?.get(1)
               if (owner != null) {
                 operation.findAll(text).forEach { match ->
                   operations++
@@ -273,6 +276,24 @@ val checkSpecConsistency: TaskProvider<Task> =
                   if (!text.contains(link)) {
                     val line = text.take(match.range.first).count { it == '\n' } + 1
                     errors += "$name:$line declares `$fn` without a link to $link"
+                  }
+                }
+                // A property of an interface is anchored as `[[prop_<Type>_<name>]]`, not as
+                // an operation: the specification presents it as a row of the type's property
+                // table, which carries its own anchor. The derivation differs only by that
+                // prefix. The check is restricted to interfaces: the properties of a data class,
+                // of an enumeration or of an error are declared in its primary constructor and
+                // are presented inside the table of the type itself, which carries no anchor of
+                // its own -- they answer to `#type_<Name>`, the link the type already bears.
+                if (ownerDeclaration!!.value.contains(" interface ")) {
+                  property.findAll(text).forEach { match ->
+                    properties++
+                    val prop = match.groupValues[1]
+                    val link = "$expectedUrl#prop_${owner}_$prop"
+                    if (!text.contains(link)) {
+                      val line = text.take(match.range.first).count { it == '\n' } + 1
+                      errors += "$name:$line declares `$prop` without a link to $link"
+                    }
                   }
                 }
               }
@@ -296,8 +317,8 @@ val checkSpecConsistency: TaskProvider<Task> =
           parentFile.mkdirs()
           writeText(
               "Specification version $expected, library version $libraryVersion, " +
-                  "$mentions derived mentions, $types type links and $operations " +
-                  "operation links verified against $expectedUrl" +
+                  "$mentions derived mentions, $types type links, $operations operation " +
+                  "links and $properties property links verified against $expectedUrl" +
                   eol)
         }
       }
