@@ -228,8 +228,26 @@ val checkSpecConsistency: TaskProvider<Task> =
         var types = 0
         var operations = 0
         var properties = 0
+        var booleans = 0
+        var constructors = 0
+        var aggregates = 0
         val operation = Regex("""public fun (\w+)""")
         val property = Regex("""public val (\w+)""")
+        val booleanProperty = Regex("""val (\w+): Boolean\b""")
+        val isPredicate = Regex("""^is[^a-z]""")
+        val classDeclaration =
+            Regex(
+                """(?m)^public\s+(?:(?:data|sealed|value|abstract|open|inline|fun)\s+)*class\s+\w+""")
+        val primaryConstructor = Regex("""\s*(?:@JvmOverloads\s*)?(?:constructor\s*)?""")
+        val dataClassDeclaration = Regex("""(?m)^public\s+data\s+class\s+(\w+)""")
+        val constructorProperty = Regex("""val (\w+): ([^\n]+)""")
+        val contentSemantics =
+            listOf(
+                "override fun equals",
+                "override fun hashCode",
+                "override fun toString",
+                "contentEquals",
+                "contentHashCode")
         val declaration =
             Regex(
                 """(?m)^public\s+(?:(?:data|sealed|value|abstract|open|inline|fun|enum|annotation)\s+)*(?:class|interface|object)\s+(\w+)""")
@@ -296,6 +314,118 @@ val checkSpecConsistency: TaskProvider<Task> =
                     }
                   }
                 }
+                // A Boolean property whose name is not a predicate of the `is...` form -- the
+                // specification also uses `has...` for the presence of something and
+                // `should...` for an instruction given to the implementation -- projects onto
+                // the JVM as `getHasX()`, a name no document defines. `@get:JvmName` restores
+                // the name of the specification, and it is applicable here because such a
+                // property is declared by a data class, an enumeration or an error, all final.
+                // On a member of an interface the compiler rejects it -- INAPPLICABLE_JVM_NAME,
+                // an override has to keep the JVM name of what it overrides -- so there the
+                // transcription has to be settled member by member, and this check says so
+                // instead of letting `getHasX()` through unnoticed. The Kotlin mapping also
+                // needs `is` followed by something other than a lower-case letter: `isle`
+                // reads `getIsle()`.
+                val ownerIsInterface = declaration.find(text)!!.value.contains(" interface ")
+                booleanProperty.findAll(text).forEach { match ->
+                  booleans++
+                  val prop = match.groupValues[1]
+                  if (!isPredicate.containsMatchIn(prop)) {
+                    val line = text.take(match.range.first).count { it == '\n' } + 1
+                    val getter = "get" + prop.replaceFirstChar { it.uppercaseChar() } + "()"
+                    val annotation = """@get:JvmName("$prop")"""
+                    if (ownerIsInterface) {
+                      errors +=
+                          "$name:$line declares the Boolean property `$prop`, which the JVM " +
+                              "exposes as `$getter`; `@get:JvmName` is inapplicable to an " +
+                              "abstract member, so this property needs another transcription"
+                    } else if (!text.contains(annotation)) {
+                      errors += "$name:$line declares `$prop` without $annotation"
+                    }
+                  }
+                }
+              }
+              // The `Default` column of a property table says the application may leave the
+              // property unset. A Kotlin default argument does not cross to Java: without
+              // `@JvmOverloads` the only constructor Java is offered is the complete one --
+              // plus the parameterless one Kotlin adds when every parameter carries a default
+              // -- so a Java caller has to restate the defaults, which freezes in its own code
+              // values that belong to the API and will not follow it. The annotation generates
+              // the chain of overloads that lets it inherit them instead. It is required on
+              // every primary constructor carrying a default, including the few where it
+              // generates nothing today: the rule then has no exception to remember, and a
+              // parameter added later brings its overload along by itself. Enumerations and
+              // interfaces stay out of scope -- their constructors are not called from outside.
+              val head = classDeclaration.find(text)
+              val paren = if (head == null) -1 else text.indexOf('(', head.range.last)
+              if (paren > 0 &&
+                  primaryConstructor.matches(text.substring(head!!.range.last + 1, paren))) {
+                var depth = 0
+                var end = paren
+                while (end < text.length) {
+                  if (text[end] == '(') depth++
+                  if (text[end] == ')' && --depth == 0) break
+                  end++
+                }
+                var level = 0
+                var hasDefault = false
+                text
+                    .substring(paren + 1, end)
+                    .replace(Regex("""/\*.*?\*/""", RegexOption.DOT_MATCHES_ALL), "")
+                    .replace("->", "")
+                    .forEach { ch ->
+                      when (ch) {
+                        '(',
+                        '<',
+                        '[' -> level++
+                        ')',
+                        '>',
+                        ']' -> level--
+                        '=' -> if (level == 0) hasDefault = true
+                      }
+                    }
+                if (hasDefault) {
+                  constructors++
+                  if (!text.contains("@JvmOverloads")) {
+                    val line = text.take(paren).count { it == '\n' } + 1
+                    errors +=
+                        "$name:$line declares a primary constructor with a default parameter " +
+                            "without @JvmOverloads"
+                  }
+                }
+              }
+              // A *Data* type owns the value it is constructed with: the specification states that
+              // transfer, and it is what makes two instances carrying the same bytes equal. Kotlin
+              // does not give that equality by itself -- the `equals` a data class generates
+              // compares an array by identity -- so a data class holding an array has to declare
+              // `equals`, `hashCode` and `toString` on the content instead. Without them the type
+              // claims a value semantics it does not have, and it fails silently: two instances
+              // built from the same bytes compare unequal, and the one place that would show it is
+              // the application's own code.
+              val dataClass = dataClassDeclaration.find(text)
+              if (dataClass != null) {
+                val open = text.indexOf('(', dataClass.range.last)
+                var span = 0
+                var close = open
+                while (close < text.length) {
+                  if (text[close] == '(') span++
+                  if (text[close] == ')' && --span == 0) break
+                  close++
+                }
+                constructorProperty
+                    .findAll(text.substring(open + 1, close))
+                    .filter { it.groupValues[2].contains("Array") }
+                    .forEach { match ->
+                      aggregates++
+                      val missing = contentSemantics.filterNot { text.contains(it) }
+                      if (missing.isNotEmpty()) {
+                        val line = text.take(open).count { it == '\n' } + 1
+                        errors +=
+                            "$name:$line declares the array property `${match.groupValues[1]}` " +
+                                "without content-based equality, which a *Data* type owning its " +
+                                "value requires (missing ${missing.joinToString(", ")})"
+                      }
+                    }
               }
             }
 
@@ -318,7 +448,9 @@ val checkSpecConsistency: TaskProvider<Task> =
           writeText(
               "Specification version $expected, library version $libraryVersion, " +
                   "$mentions derived mentions, $types type links, $operations operation " +
-                  "links and $properties property links verified against $expectedUrl" +
+                  "links, $properties property links, $booleans Boolean projections, " +
+                  "$constructors optional constructors and $aggregates owned array " +
+                  "properties verified against $expectedUrl" +
                   eol)
         }
       }

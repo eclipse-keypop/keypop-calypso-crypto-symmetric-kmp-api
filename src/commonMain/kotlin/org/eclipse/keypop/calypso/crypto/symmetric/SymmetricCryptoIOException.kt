@@ -11,11 +11,14 @@
  ************************************************************************************** */
 package org.eclipse.keypop.calypso.crypto.symmetric
 
+import kotlin.jvm.JvmOverloads
+
 /**
  * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Symmetric Crypto
  * IO](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#type_SymmetricCryptoIO)
  *
  * @since 0.2.0
  */
-public open class SymmetricCryptoIOException(message: String, cause: Throwable? = null) :
-    RuntimeException(message, cause)
+public open class SymmetricCryptoIOException
+@JvmOverloads
+constructor(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
