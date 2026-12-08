@@ -19,7 +19,8 @@ package org.eclipse.keypop.calypso.crypto.symmetric
  */
 public object SymmetricCryptoApiProperties {
   /**
-   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2,
+   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Symmetric Crypto API
+   * Properties, row
    * `VERSION`](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#type_SymmetricCryptoApiProperties)
    *
    * @since 0.2.0

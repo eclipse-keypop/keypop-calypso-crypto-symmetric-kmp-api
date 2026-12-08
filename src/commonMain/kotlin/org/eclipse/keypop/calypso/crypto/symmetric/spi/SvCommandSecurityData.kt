@@ -19,28 +19,32 @@ package org.eclipse.keypop.calypso.crypto.symmetric.spi
  */
 public data class SvCommandSecurityData(
     /**
-     * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2,
+     * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, SV Command Security Data,
+     * row
      * `serialNumber`](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#type_SvCommandSecurityData)
      *
      * @since 0.2.0
      */
     val serialNumber: ByteArray,
     /**
-     * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2,
+     * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, SV Command Security Data,
+     * row
      * `transactionNumber`](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#type_SvCommandSecurityData)
      *
      * @since 0.2.0
      */
     val transactionNumber: ByteArray,
     /**
-     * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2,
+     * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, SV Command Security Data,
+     * row
      * `terminalChallenge`](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#type_SvCommandSecurityData)
      *
      * @since 0.2.0
      */
     val terminalChallenge: ByteArray,
     /**
-     * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2,
+     * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, SV Command Security Data,
+     * row
      * `terminalSvMac`](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#type_SvCommandSecurityData)
      *
      * @since 0.2.0
