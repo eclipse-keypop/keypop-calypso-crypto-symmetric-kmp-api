@@ -18,6 +18,11 @@ package org.eclipse.keypop.calypso.crypto.symmetric
  * @since 0.2.0
  */
 public object SymmetricCryptoApiProperties {
-  /** @since 0.2.0 */
+  /**
+   * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2,
+   * `VERSION`](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#type_SymmetricCryptoApiProperties)
+   *
+   * @since 0.2.0
+   */
   public const val VERSION: String = "0.2"
 }
