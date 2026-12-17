@@ -69,7 +69,7 @@ needed to build or publish them.
 
 | Task | Checks |
 |---|---|
-| `spotlessCheck` | formatting (ktfmt) and the licence header of every source file |
+| `spotlessCheck` | formatting (ktfmt) and the license header of every source file |
 | `checkJvmBytecode` | the JVM class files really target Java 8 |
 | `checkSpecConsistency` | the specification version is stated consistently, and every type links to its own normative definition and carries no description of its own (see below) |
 | `allTests` | the test suite of the common source set |
@@ -163,7 +163,7 @@ Relative links are left alone, and the rewrite is idempotent.
 
 ### Versioning
 
-This library and the specification are synchronised on the **MAJOR.MINOR** version only, each side advancing its own
+This library and the specification are synchronized on the **MAJOR.MINOR** version only, each side advancing its own
 patch level, and the library follows [Semantic Versioning](https://semver.org/).
 
 `spec.apiVersion` in `gradle.properties` is the single source of truth. Raising it is a two-step operation:
@@ -186,11 +186,11 @@ will tell you to.
 ### API surface
 
 The module is compiled with `explicitApi()`: every public declaration states its visibility and its return type.
-Keep all code in `commonMain` -- this API carries no platform-specific behaviour, and a platform source set would
+Keep all code in `commonMain` -- this API carries no platform-specific behavior, and a platform source set would
 be a design change, not an implementation detail.
 
 Error types are declared `open`. A Kotlin class is final by default, but the specifications of this family
-specialise each other's errors -- the Terminal Storage Card API derives its own from those of the Terminal
+specialize each other's errors -- the Terminal Storage Card API derives its own from those of the Terminal
 Reader API -- and the Java transcription has always allowed it. A final error type would therefore make the
 transcription narrower than the specification it transcribes.
 

@@ -11,8 +11,8 @@
  ************************************************************************************** */
 package org.eclipse.keypop.calypso.crypto.symmetric.spi
 
-import org.eclipse.keypop.calypso.crypto.symmetric.SymmetricCryptoException
-import org.eclipse.keypop.calypso.crypto.symmetric.SymmetricCryptoIOException
+import org.eclipse.keypop.calypso.crypto.symmetric.InternalSymmetricCryptoCommunicationException
+import org.eclipse.keypop.calypso.crypto.symmetric.InternalSymmetricCryptoException
 
 /**
  * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Symmetric Crypto Card
@@ -42,11 +42,12 @@ public interface SymmetricCryptoCardTransactionManagerFactorySpi {
    * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Pre Init Terminal Session
    * Context](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#op_SymmetricCryptoCardTransactionManagerFactorySpi_preInitTerminalSessionContext)
    *
-   * @throws SymmetricCryptoException
-   * @throws SymmetricCryptoIOException
+   * @throws InternalSymmetricCryptoException
+   * @throws InternalSymmetricCryptoCommunicationException
    * @since 0.2.0
    */
-  @Throws(SymmetricCryptoException::class, SymmetricCryptoIOException::class)
+  @Throws(
+      InternalSymmetricCryptoException::class, InternalSymmetricCryptoCommunicationException::class)
   public fun preInitTerminalSessionContext()
 
   /**

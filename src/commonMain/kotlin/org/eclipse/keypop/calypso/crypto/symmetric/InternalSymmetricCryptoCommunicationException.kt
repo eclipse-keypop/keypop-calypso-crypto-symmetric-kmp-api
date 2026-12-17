@@ -14,11 +14,11 @@ package org.eclipse.keypop.calypso.crypto.symmetric
 import kotlin.jvm.JvmOverloads
 
 /**
- * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Symmetric
- * Crypto](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#type_SymmetricCrypto)
+ * [Normative definition -- Terminal Calypso Crypto Symmetric API 0.2, Internal Symmetric Crypto
+ * Communication](https://docs.terminal-api.calypsonet.org/calypso-crypto-symmetric/latest-0.2/#type_InternalSymmetricCryptoCommunication)
  *
  * @since 0.2.0
  */
-public open class SymmetricCryptoException
+public open class InternalSymmetricCryptoCommunicationException
 @JvmOverloads
 constructor(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
